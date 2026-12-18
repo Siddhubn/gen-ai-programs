@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gen-ai-programs — Word2Vec analogies and plots</title>
+  <meta name="description" content="Two Python scripts load pretrained Google News Word2Vec embeddings. One prints analogies and nearest neighbors. The other plots PCA and t-SNE. Neither trains them.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/gen-ai-programs/">
+  <meta property="og:title" content="gen-ai-programs">
+  <meta property="og:description" content="Two Python scripts load pretrained Google News Word2Vec embeddings. One prints analogies and nearest neighbors. The other plots PCA and t-SNE. Neither trains them.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/gen-ai-programs/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">gen-ai-programs</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · gensim</p>
+          <h1 id="content" tabindex="-1">gen-ai-programs</h1>
+          <p class="tagline">Load Google News Word2Vec, print an analogy and five neighbors, and plot PCA and t-SNE.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>gensim</li>
+            <li>NumPy</li>
+            <li>Matplotlib</li>
+            <li>scikit-learn</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/gen-ai-programs">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <path d="M32 28v104h104" stroke="#ffffff" stroke-width="3"/>
+            <path d="M32 80h104M84 28v104" stroke="#2a2a2a" stroke-width="1"/>
+            <g fill="#e10600">
+              <circle cx="58" cy="108" r="5"/>
+              <circle cx="78" cy="74" r="5"/>
+              <circle cx="108" cy="88" r="5"/>
+              <circle cx="124" cy="46" r="5"/>
+            </g>
+            <g fill="#ffffff">
+              <circle cx="70" cy="96" r="4"/>
+              <circle cx="98" cy="58" r="4"/>
+              <circle cx="116" cy="112" r="4"/>
+            </g>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Model</dt>
+              <dd>word2vec-google-news-300</dd>
+            </div>
+            <div>
+              <dt>Analogy</dt>
+              <dd>king - man + woman, top 5</dd>
+            </div>
+            <div>
+              <dt>Plots</dt>
+              <dd>PCA, then t-SNE</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>This repository is two Python scripts. Both load <code>word2vec-google-news-300</code> through <code>gensim.downloader</code>. Neither script trains embeddings. The README describes the same split: analogies and nearest neighbors in one file, PCA and t-SNE in the other.</p>
+          <p><code>word_vectors,relationships.py</code> defines <code>vector_arithematic</code>. That function computes word1 - word2 + word3, then calls <code>most_similiar</code> on the result with <code>topn=5</code>. The script runs it on king, man, and woman, and prints <code>Result of 'king-man+woman'</code>. <code>find_similiar_words</code> calls <code>most_similiar</code> on a single word, also with <code>topn=5</code>. The print says <code>Similiar words for: 'computer'</code>. The argument is <code>conputer</code>.</p>
+          <p><code>pca and tsne.py</code> looks up each string in <code>words</code>, stacks those vectors with NumPy, and passes them to <code>plot_embeddings</code>. PCA uses 2 components. t-SNE uses 2 components, <code>perplexity=5</code>, and <code>random_state=42</code>. Each call opens an 8 by 6 inch figure, draws a scatter, annotates the points, sets the title <code>Word embeddings method used: {method}</code>, and calls <code>plt.show()</code>. The script calls it with <code>method="PCA"</code>, then with <code>method="t-SNE"</code>. <code>words</code> holds one string: <code>#10similiar words to a particular field</code>.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Vector arithmetic</h3>
+            <p><code>vector_arithematic</code> subtracts the second vector from the first and adds the third. The only call in the file is king, man, woman, and it keeps five matches.</p>
+          </article>
+          <article class="card">
+            <h3>Nearest neighbors</h3>
+            <p><code>find_similiar_words</code> asks for five neighbors of one word. The label names computer. The string passed to the model is <code>conputer</code>.</p>
+          </article>
+          <article class="card">
+            <h3>PCA scatter</h3>
+            <p>The first plot reduces the stacked vectors with <code>PCA(n_components=2)</code> and draws the two coordinates.</p>
+          </article>
+          <article class="card">
+            <h3>t-SNE scatter</h3>
+            <p>The second plot uses <code>TSNE(n_components=2, perplexity=5, random_state=42)</code> on the same vectors.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>You run the scripts yourself, from a terminal. Nothing else in the repo imports them. There is no web server, no package entry point, and no saved image. The plot script stops on <code>plt.show()</code>, which opens a window on the machine where you ran it.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>An analogy check</h3>
+            <p>See which five words the loaded model places near king - man + woman. That is the only analogy the file runs.</p>
+          </article>
+          <article class="card">
+            <h3>A neighbor list</h3>
+            <p>Print five words nearest one vocabulary item. The file is set up for computer, spelled <code>conputer</code> in the call.</p>
+          </article>
+          <article class="card">
+            <h3>Two views of one list</h3>
+            <p>After <code>words</code> is a real vocabulary list, compare the PCA scatter with the t-SNE scatter of those same vectors.</p>
+          </article>
+        </div>
+        <p class="prose">The copies on <code>main</code> still have the typos and the placeholder word list described below, so a run stops before those results appear.</p>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python with pip. The repo does not pin a version.</li>
+            <li>A virtual environment. The README says to use one. <code>.gitignore</code> ignores <code>venv/</code>.</li>
+            <li>Network, disk, and memory on the first run. Both scripts call <code>api.load</code> on <code>word2vec-google-news-300</code>, which downloads the model when it is not cached. The README calls it a large model and does not give a size.</li>
+          </ul>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">python -m pip install gensim numpy matplotlib scikit-learn</code></pre>
+        </div>
+        <p>That is the install line from the README. There is no <code>requirements.txt</code>. NumPy is imported in both files and used only in <code>pca and tsne.py</code>. Matplotlib and scikit-learn are imported only there.</p>
+
+        <h3>Edits the current files need</h3>
+        <p>The README and the files agree on two blockers. Fix them before expecting either script to finish.</p>
+        <ul class="plain-list">
+          <li>In <code>word_vectors,relationships.py</code>, change both <code>most_similiar</code> calls to <code>most_similar</code>, and change <code>conputer</code> to <code>computer</code>.</li>
+          <li>In <code>pca and tsne.py</code>, replace <code>words</code> with at least six different words that are in the model. The list is the single string <code>#10similiar words to a particular field</code>. Perplexity is 5, and the README says that value must be lower than the number of samples.</li>
+        </ul>
+        <p>The README does not mention the annotation line. <code>plot_embeddings</code> calls <code>plt.annotate(word, reduced[i, 0], reduced[i, 1], fontsize=12)</code>. <code>matplotlib.pyplot.annotate</code> takes the point as one <code>xy</code> pair, and this call passes x and y as two positional arguments.</p>
+
+        <h3>Environment variables</h3>
+        <p>There are none. The scripts do not read the environment, and the repo has no <code>.env</code> file.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Run</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy run commands">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python 'word_vectors,relationships.py'
+python 'pca and tsne.py'</code></pre>
+        </div>
+        <p>The filenames contain a comma and a space, so the README quotes them. The first script prints to the terminal. The second opens the PCA window, then the t-SNE window, because each plot ends in <code>plt.show()</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>Two scripts, <code>word_vectors,relationships.py</code> and <code>pca and tsne.py</code>. No version is pinned.</p>
+          </li>
+          <li>
+            <strong>gensim</strong>
+            <p><code>gensim.downloader.api.load</code> reads <code>word2vec-google-news-300</code>. The analogy script then calls <code>most_similiar</code> on the loaded vectors.</p>
+          </li>
+          <li>
+            <strong>NumPy</strong>
+            <p><code>pca and tsne.py</code> builds <code>vectors</code> with <code>np.array</code>. <code>word_vectors,relationships.py</code> imports NumPy and never uses it.</p>
+          </li>
+          <li>
+            <strong>scikit-learn</strong>
+            <p><code>PCA(n_components=2)</code> and <code>TSNE(n_components=2, perplexity=5, random_state=42)</code> in <code>plot_embeddings</code>.</p>
+          </li>
+          <li>
+            <strong>Matplotlib</strong>
+            <p><code>plt.figure(figsize=(8, 6))</code>, <code>plt.scatter</code>, <code>plt.annotate</code>, the title <code>Word embeddings method used: {method}</code>, and <code>plt.show()</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already visible in the scripts and the README.</p>
+        </div>
+        <ol class="steps">
+          <li>In <code>word_vectors,relationships.py</code>, change both <code>most_similiar</code> calls to <code>most_similar</code>, and change <code>conputer</code> to <code>computer</code>. The README already names those two edits. The neighbor label says computer, and the call does not.</li>
+          <li>Replace <code>words</code> in <code>pca and tsne.py</code>. The only entry is <code>#10similiar words to a particular field</code>. Use at least six different in-vocabulary words. PCA asks for 2 components, and t-SNE perplexity is 5, which the README says must be lower than the number of samples.</li>
+          <li>Pass the annotation point as one pair. <code>plt.annotate(word, reduced[i, 0], reduced[i, 1], fontsize=12)</code> splits x and y into two positional arguments. The README's word-list edit does not touch this line.</li>
+          <li>Drop <code>import numpy as np</code> in <code>word_vectors,relationships.py</code>, or use it. No line in that file reads <code>np</code>.</li>
+          <li>The last line is the comment <code># python -m spacy download en_core_web_md</code>. The file never imports spaCy. Remove the comment, or add a call that uses that model.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
