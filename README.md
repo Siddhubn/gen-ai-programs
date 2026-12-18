@@ -1,6 +1,6 @@
 # Word Embedding Experiments
 
-**Live site:** https://siddhubn.github.io/gen-ai-programs/
+**More Clarity at :** https://siddhubn.github.io/gen-ai-programs/
 
 Two Python exercises using pretrained Google News Word2Vec embeddings. One explores analogies and nearest neighbors; the other plots a chosen vocabulary as two-dimensional PCA and t-SNE projections. Neither script trains the embeddings.
 
